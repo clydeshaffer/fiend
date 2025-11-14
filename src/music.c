@@ -122,7 +122,7 @@ void unpause_music() {
     paused_cursor = 0;
 }
 
-#pragma codeseg (push, "CODE2");
+#pragma code-name (push, "CODE2")
 void tick_music() {
     unsigned char n, noteMask;
     ChangeRomBank(BANK_COMMON);
@@ -224,7 +224,7 @@ void tick_music() {
 
     flush_audio_params();
 }
-#pragma codeseg (pop);
+#pragma code-name (pop)
 
 void do_noise_effect(char note, char bend, char duration) {
     set_note(2, note);
