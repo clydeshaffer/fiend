@@ -9,10 +9,10 @@ ODIR = build
 
 PORT = COM3
 
-CFLAGS = -t none -Osr --cpu 65c02 --codesize 500 --static-locals -I src/gt -g
+CFLAGS = -t none -Osr --cpu 65c02 --codesize 100 --static-locals -I src/gt -g
 AFLAGS = --cpu 65C02 --bin-include-dir lib --bin-include-dir $(ODIR)/assets -g
 LFLAGS = -C gametank-2M.cfg -m $(ODIR)/out.map -vm --dbgfile $(ODIR)/sourcemap.dbg
-LLIBS = lib/gametank.lib
+LLIBS = none.lib
 
 _COBJS = globals.o gametank.o dynawave.o drawing_funcs.o tilemap.o random.o music.o enemies.o level.o banking.o init.o main.o
 COBJS = $(patsubst %,$(ODIR)/%,$(_COBJS))
@@ -47,7 +47,7 @@ BANKS = $(patsubst %,bin/fiend.gtr.%,$(_BANKS))
 bin/fiend.gtr: $(BANKS)
 	cat $(BANKS) > $@
 
- $(BANKS): $(AOBJS) $(COBJS) $(LLIBS) gametank-2M.cfg
+ $(BANKS): $(AOBJS) $(COBJS) gametank-2M.cfg
 	mkdir -p $(@D)
 	$(LN) $(LFLAGS) $(AOBJS) $(COBJS) -o bin/fiend.gtr $(LLIBS)
 
@@ -89,6 +89,19 @@ $(ODIR)/assets/%.deflate: $(ODIR)/assets/%
 	mkdir -p $(@D)
 	zopfli --deflate $<
 
+# Rule for split files (e.g., SkeletonMage_Red.gtg.1.deflate)
+$(ODIR)/assets/%.gtg.1.deflate: $(ODIR)/assets/%.gtg.deflate
+	@# Split files are created by sprite_convert.js, just compress them
+	zopfli --deflate $(ODIR)/assets/$*.gtg.1
+
+$(ODIR)/assets/%.gtg.2.deflate: $(ODIR)/assets/%.gtg.deflate
+	@# Split files are created by sprite_convert.js, just compress them
+	zopfli --deflate $(ODIR)/assets/$*.gtg.2
+
+$(ODIR)/assets/%.gtg.3.deflate: $(ODIR)/assets/%.gtg.deflate
+	@# Split files are created by sprite_convert.js, just compress them
+	zopfli --deflate $(ODIR)/assets/$*.gtg.3
+
 $(ODIR)/assets/%.gsi: assets/%.json
 	mkdir -p $(@D)
 	cd scripts ;\
@@ -111,4 +124,4 @@ flash: $(BANKS)
 	$(FLASHTOOL) bin/fiend.gtr.bank*
 
 emulate:
-	../GameTankEmulator/bin/$(OS)/GameTankEmulator bin/fiend.gtr
+	../GameTankEmulator/build/GameTankEmulator bin/fiend.gtr

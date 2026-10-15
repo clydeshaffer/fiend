@@ -430,7 +430,7 @@ void place_enemies() {
     }
 }
 
-#pragma codeseg (push, "CODE2");
+#pragma code-name (push, "CODE2");
 void draw_enemies() {
     unsigned char i = 0;
     MobState *enemy = enemies;
@@ -1007,4 +1007,4 @@ void player_face_enemy() {
         }
     }
 }
-#pragma codeseg (pop);
+#pragma code-name (pop);
